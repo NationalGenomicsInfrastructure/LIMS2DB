@@ -102,7 +102,7 @@ def processPSUL(options, queue, logqueue, oconf=None):
         couch_conf = yaml.load(conf_file, Loader=yaml.SafeLoader)
     couch = load_couch_server(couch_conf)
     # get common config
-    instrument_mapping = couch.get_document(db="gs_configs", doc_id="metadata_instrument_mapping").get_result().get("instruments", {})
+    instrument_mapping = couch.get_document(db="gs_configs", doc_id="metadata_instrument_mappings").get_result().get("instruments", {})
     db_session = get_session()
     work = True
     procName = mp.current_process().name

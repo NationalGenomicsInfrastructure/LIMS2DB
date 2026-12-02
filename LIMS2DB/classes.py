@@ -1327,4 +1327,6 @@ class ProjectSQL:
                 tsv_data.append(row)
             validation_errors = genomics.validate_genomics_data(tsv_data=tsv_data)
             if validation_errors:
-                self.obj["samples_with_errors"] = match_samples_to_validation_errors(list(common_details.keys()), list(self.obj.get("samples", {}).keys()), validation_errors)
+                self.obj["samples_with_errors"] = match_samples_to_validation_errors(
+                    list(common_details.keys()), list(self.obj.get("samples", {}).keys()), validation_errors, self.obj.get("isFinishedLib", False)
+                )
