@@ -85,7 +85,7 @@ def stillRunning(processList):
     return ret
 
 
-def match_samples_to_validation_errors(common_fields, samples, validation_errors):
+def match_samples_to_validation_errors(common_fields, samples, validation_errors, is_finished_lib):
     """Match samples to validation errors based on sample_alias.
 
     :param samples: List of samples
@@ -97,6 +97,10 @@ def match_samples_to_validation_errors(common_fields, samples, validation_errors
         row_number = error.get("row")
         sample = samples[row_number - 1]
         field = error.get("field")
+        if is_finished_lib and field in ["library_source", "library_selection", "library_strategy"]:
+            # If it is a user library, the user should be the one to fill them in
+            # So we don't report errors on these fields on genstat
+            continue
         key = "common" if field in common_fields else sample
         messages = samples_with_errors.setdefault(key, {}).setdefault(field, [])
         if error["message"] not in messages:
