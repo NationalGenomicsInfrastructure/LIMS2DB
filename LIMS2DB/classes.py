@@ -1276,14 +1276,17 @@ class ProjectSQL:
                 self.inst_map = self.get_inst_map()
             common_details = {}
             file_pairs_delivered = {}
+            is_finished_lib = self.obj.get("isFinishedLib", False)
             common_details["study_alias"] = "Needs to be filled in by submitter"
             common_details["sample_alias"] = "Needs to be filled in by submitter"
             common_details["instrument_model"] = self.inst_map.get(self.obj["details"].get("sequencing_platform", ""), "")
-            common_details["library_source"] = self.obj["details"].get("library_source", "")
-            common_details["library_selection"] = self.obj["details"].get("library_selection", "")
-            common_details["library_strategy"] = self.obj["details"].get("library_strategy", "")
+            common_details["library_source"] = "Needs to be filled in by submitter" if is_finished_lib else self.obj["details"].get("library_source", "")
+            common_details["library_selection"] = "Needs to be filled in by submitter" if is_finished_lib else self.obj["details"].get("library_selection", "")
+            common_details["library_strategy"] = "Needs to be filled in by submitter" if is_finished_lib else self.obj["details"].get("library_strategy", "")
             common_details["insert_size"] = self.obj["details"].get("insert_size_aimed_for", "")
-            common_details["library_construction_protocol"] = self.obj["details"].get("library_construction_method", "") + " - Please contact support@ngisweden.se"
+            common_details["library_construction_protocol"] = (
+                "Needs to be filled in by submitter" if is_finished_lib else self.obj["details"].get("library_construction_method", "") + " - Please contact support@ngisweden.se"
+            )
 
             common_details["scilifelab_unit"] = "NGI Stockholm"
             common_details["unit_internal_project_id"] = self.pid
@@ -1307,6 +1310,9 @@ class ProjectSQL:
             else:
                 common_details["library_layout"] = "UNKNOWN"
 
+            if "ONT" in common_details["library_construction_protocol"]:
+                common_details["library_layout"] = "SINGLE"
+
             for sample in self.obj.get("samples", {}).values():
                 sample_name = sample.get("scilife_name")
                 file_pairs_delivered[sample_name] = {
@@ -1327,6 +1333,4 @@ class ProjectSQL:
                 tsv_data.append(row)
             validation_errors = genomics.validate_genomics_data(tsv_data=tsv_data)
             if validation_errors:
-                self.obj["samples_with_errors"] = match_samples_to_validation_errors(
-                    list(common_details.keys()), list(self.obj.get("samples", {}).keys()), validation_errors, self.obj.get("isFinishedLib", False)
-                )
+                self.obj["samples_with_errors"] = match_samples_to_validation_errors(list(common_details.keys()), list(self.obj.get("samples", {}).keys()), validation_errors, is_finished_lib)
