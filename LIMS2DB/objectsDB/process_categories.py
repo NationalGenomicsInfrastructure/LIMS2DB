@@ -133,6 +133,7 @@ LIBVALFINISHEDLIB = {
 }
 AGRLIBVAL = {
     "8": "Aggregate QC (Library Validation) 4.0",
+    "154": "Applications Indexing",
     "806": "NeoPrep Library QC v1.0",
 }
 SEQSTART = {
