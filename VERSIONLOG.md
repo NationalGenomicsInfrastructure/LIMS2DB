@@ -1,5 +1,9 @@
 # LIMS2DB Version Log
 
+## 20261217.1
+
+Add new step 'Applications Indexing' to process_categories
+
 ## 20251219.1
 
 Fix bug in mail_resp script when researcher name is unassigned
